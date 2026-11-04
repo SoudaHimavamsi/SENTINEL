@@ -1,0 +1,15 @@
+{
+  "evaluation_mode": false,
+  "windows_successfully_evaluated": 10,
+  "expected_complete_windows": 1086,
+  "detector_agreements": 10,
+  "detector_disagreements": 0,
+  "uncertain_windows": 0,
+  "processing_errors": 0,
+  "groq_requests": 0,
+  "groq_failures": 0,
+  "review_reasons": {},
+  "anomaly_prevalence": null,
+  "changepoint_prevalence": null,
+  "metrics": null
+}

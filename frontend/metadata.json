@@ -1,0 +1,6 @@
+{
+  "name": "SENTINEL Predictive Maintenance Dashboard",
+  "description": "An intelligent predictive maintenance dashboard for Industrial IoT featuring 8-sensor telemetry streaming, Temporal CNN & Isolation Forest agreement verification, HITL review, and model evaluation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

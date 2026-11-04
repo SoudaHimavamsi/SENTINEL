@@ -1,0 +1,156 @@
+{
+  "evaluation_mode": true,
+  "windows_successfully_evaluated": 1086,
+  "expected_complete_windows": 1086,
+  "detector_agreements": 602,
+  "detector_disagreements": 484,
+  "uncertain_windows": 484,
+  "processing_errors": 0,
+  "groq_requests": 0,
+  "groq_failures": 0,
+  "review_reasons": {
+    "DETECTOR_DISAGREEMENT": 484
+  },
+  "anomaly_prevalence": 0.4244935543278085,
+  "changepoint_prevalence": 0.21639042357274402,
+  "metrics": {
+    "cnn_anomaly": {
+      "sample_count": 1086,
+      "confusion_matrix": [
+        [
+          462,
+          163
+        ],
+        [
+          23,
+          438
+        ]
+      ],
+      "precision": 0.7287853577371048,
+      "recall": 0.9501084598698482,
+      "f1": 0.824858757062147,
+      "false_positive_rate": 0.2608
+    },
+    "isolation_forest_anomaly": {
+      "sample_count": 1086,
+      "confusion_matrix": [
+        [
+          565,
+          60
+        ],
+        [
+          388,
+          73
+        ]
+      ],
+      "precision": 0.5488721804511278,
+      "recall": 0.15835140997830802,
+      "f1": 0.24579124579124578,
+      "false_positive_rate": 0.096
+    },
+    "combined_or_anomaly": {
+      "sample_count": 1086,
+      "confusion_matrix": [
+        [
+          454,
+          171
+        ],
+        [
+          23,
+          438
+        ]
+      ],
+      "precision": 0.7192118226600985,
+      "recall": 0.9501084598698482,
+      "f1": 0.8186915887850468,
+      "false_positive_rate": 0.2736
+    },
+    "combined_and_anomaly": {
+      "sample_count": 1086,
+      "confusion_matrix": [
+        [
+          573,
+          52
+        ],
+        [
+          388,
+          73
+        ]
+      ],
+      "precision": 0.584,
+      "recall": 0.15835140997830802,
+      "f1": 0.24914675767918087,
+      "false_positive_rate": 0.0832
+    },
+    "changepoint": {
+      "sample_count": 1086,
+      "detector_predictions_available": false,
+      "note": "The current detectors predict anomaly, not changepoint."
+    }
+  },
+  "isolation_forest_score_distribution": {
+    "count": 1086,
+    "minimum": -0.1376063390959521,
+    "maximum": 0.11341341760492696,
+    "mean": 0.048366881876287564,
+    "std": 0.05507065452008269,
+    "percentiles": {
+      "1": -0.12911464281049823,
+      "5": -0.09589605635368792,
+      "10": -0.07477903988395207,
+      "25": 0.04612875503064541,
+      "50": 0.06274168635857419,
+      "75": 0.07804557876907631,
+      "90": 0.09441522530159807,
+      "95": 0.1012702209976142,
+      "99": 0.11062919316754583
+    },
+    "fraction_below_zero": 0.12246777163904236,
+    "fraction_below_configured_threshold": 0.12246777163904236,
+    "fraction_classified_anomalous": 0.12246777163904236
+  },
+  "isolation_forest_score_by_ground_truth": {
+    "0": {
+      "count": 625,
+      "minimum": -0.08273937084964511,
+      "maximum": 0.11129790943248297,
+      "mean": 0.05798013855591233,
+      "std": 0.047999033276924535,
+      "percentiles": {
+        "1": -0.08142005029606036,
+        "5": -0.07779006010652996,
+        "10": 0.013542197438378456,
+        "25": 0.05676458632614001,
+        "50": 0.0717102421742784,
+        "75": 0.08301476665072866,
+        "90": 0.09716184893825949,
+        "95": 0.10126361766131554,
+        "99": 0.10971363631377724
+      },
+      "fraction_below_zero": 0.096,
+      "fraction_below_configured_threshold": 0.096,
+      "fraction_classified_anomalous": 0.12246777163904236
+    },
+    "1": {
+      "count": 461,
+      "minimum": -0.1376063390959521,
+      "maximum": 0.11341341760492696,
+      "mean": 0.03533372477267481,
+      "std": 0.061039223108432614,
+      "percentiles": {
+        "1": -0.13394896491327576,
+        "5": -0.11304675049396118,
+        "10": -0.09746594358820215,
+        "25": 0.039747854543443484,
+        "50": 0.05185878200218624,
+        "75": 0.06907337585168938,
+        "90": 0.07958644170771301,
+        "95": 0.10112147117787124,
+        "99": 0.1126145245229129
+      },
+      "fraction_below_zero": 0.15835140997830802,
+      "fraction_below_configured_threshold": 0.15835140997830802,
+      "fraction_classified_anomalous": 0.12246777163904236
+    }
+  }
+}

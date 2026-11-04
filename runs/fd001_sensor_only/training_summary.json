@@ -1,0 +1,34 @@
+{
+  "data": "data/processed/fd001_sensor_only/FD001_windows.npz",
+  "seed": 42,
+  "device": "cuda",
+  "train_shape": [
+    14459,
+    30,
+    15
+  ],
+  "validation_shape": [
+    3272,
+    30,
+    15
+  ],
+  "best_epoch": 8,
+  "elapsed_seconds": 7.43,
+  "baseline_validation": {
+    "mae": 36.51126198925856,
+    "rmse": 41.65510387436266,
+    "nasa_score": 752072.0333381834,
+    "mean_error_pred_minus_true": 4.570090037067975,
+    "late_prediction_fraction": 0.5012224938875306,
+    "n": 3272
+  },
+  "lstm_validation": {
+    "mae": 9.095152265685986,
+    "rmse": 13.209051088654576,
+    "nasa_score": 15442.570850220425,
+    "mean_error_pred_minus_true": 2.1539201510928954,
+    "late_prediction_fraction": 0.49663814180929094,
+    "n": 3272
+  },
+  "checkpoint": "runs/fd001_sensor_only/best_model.pt"
+}

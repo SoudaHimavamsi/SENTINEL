@@ -1,0 +1,24 @@
+{
+  "mae": 20.993170903575034,
+  "rmse": 29.942803490620253,
+  "nasa_score": 8918.412177188278,
+  "mean_error_pred_minus_true": -11.675704652263272,
+  "late_prediction_fraction": 0.4032258064516129,
+  "n": 248,
+  "model_type": "lstm",
+  "model_config": {
+    "input_size": 24,
+    "hidden_size": 64,
+    "num_layers": 2,
+    "dropout": 0.2
+  },
+  "target_mode": "official-uncapped",
+  "prediction_min": 7.230833053588867,
+  "prediction_max": 124.22217559814453,
+  "true_rul_min": 6.0,
+  "true_rul_max": 195.0,
+  "checkpoint": "runs/fd004_lstm_huber10_w50_seed42/best_model.pt",
+  "data": "data/processed/fd004_seed42_w50/FD004_windows.npz",
+  "manifest": "data/processed/fd004_seed42_w50/FD004_preprocessing_manifest.json",
+  "device": "cuda"
+}

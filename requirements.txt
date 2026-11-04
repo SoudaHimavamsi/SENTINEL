@@ -1,0 +1,23 @@
+
+# Core data processing
+numpy==2.4.6
+pandas==3.0.6
+scipy==1.17.1
+
+# Machine learning and model inference
+scikit-learn==1.9.0
+joblib==1.6.0
+torch==2.14.1
+
+# Historical fault memory and embeddings
+chromadb==1.5.9
+sentence-transformers==6.2.0
+
+# LLM tie-breaker
+groq
+
+# Review charts and visualizations
+matplotlib==3.11.2
+
+# Environment configuration
+python-dotenv==1.2.4

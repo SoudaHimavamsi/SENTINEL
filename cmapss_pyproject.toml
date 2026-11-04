@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cmapss-rul"
+version = "0.1.0"
+description = "Standalone NASA C-MAPSS RUL data validation and experimentation"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pandas", "scikit-learn", "matplotlib", "pyyaml", "tqdm"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

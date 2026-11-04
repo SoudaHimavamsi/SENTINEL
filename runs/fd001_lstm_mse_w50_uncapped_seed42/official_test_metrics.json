@@ -1,0 +1,15 @@
+{
+  "mae": 12.864615345001221,
+  "rmse": 18.582818690407983,
+  "nasa_score": 837.1529702340533,
+  "mean_error_pred_minus_true": -1.8124523162841797,
+  "late_prediction_fraction": 0.46,
+  "n": 100,
+  "target_mode": "official-uncapped",
+  "prediction_min": 5.377152442932129,
+  "prediction_max": 146.3202362060547,
+  "true_rul_min": 7.0,
+  "true_rul_max": 145.0,
+  "checkpoint": "runs/fd001_lstm_mse_w50_uncapped_seed42/best_model.pt",
+  "data": "data/processed/fd001_seed42_w50_uncapped/FD001_windows.npz"
+}

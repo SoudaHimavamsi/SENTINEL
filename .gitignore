@@ -1,0 +1,36 @@
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+frontend/.env
+frontend/.env.*
+
+# Python environment and cache
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Node dependencies and builds
+node_modules/
+frontend/node_modules/
+frontend/dist/
+dist/
+build/
+
+# Credentials and private keys
+*.pem
+*.key
+*.p12
+
+
+# Local project backup
+review2working_without_lib.zip
+frontend/public/assets/aistudio/Review2working_4c2e42a0.zip
+
+memory/chromadb_backup_*/
+memory/hitl_pipeline_test/
+memory/hitl_pipeline_test2/
+memory/hitl_test_chromadb/

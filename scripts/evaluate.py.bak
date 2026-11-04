@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch.utils.data import DataLoader, TensorDataset
+
+from cmapss_rul.models.lstm import LSTMRegressor
+from cmapss_rul.metrics import regression_metrics
+
+def main():
+    parser = argparse.ArgumentParser(description="Evaluate a selected C-MAPSS LSTM checkpoint.")
+    parser.add_argument("--data", default="data/processed/FD001_windows.npz")
+    parser.add_argument("--checkpoint", default="runs/fd001_sensor_only/best_model.pt")
+    parser.add_argument("--output", default="runs/fd001_sensor_only/official_test_metrics.json")
+    parser.add_argument("--batch-size", type=int, default=128)
+    parser.add_argument("--target-mode", choices=["official-uncapped", "capped-125"], default="official-uncapped")
+    args = parser.parse_args()
+
+    data_path = Path(args.data)
+    ckpt_path = Path(args.checkpoint)
+    if not data_path.is_file() or not ckpt_path.is_file():
+        raise FileNotFoundError("Data NPZ or model checkpoint not found. Train the model first.")
+
+    with np.load(data_path) as z:
+        X_test = z["X_test"].astype(np.float32)
+        y_test_raw = z["y_test"].astype(np.float32)
+        test_units = z["test_units"].astype(np.int64)
+
+    if not (len(X_test) == len(y_test_raw) == len(test_units)):
+        raise ValueError("X_test, y_test, and test_units have inconsistent lengths.")
+
+    if len(np.unique(test_units)) != len(test_units):
+        raise ValueError("Duplicate test engine IDs detected.")
+    y_test = np.minimum(y_test_raw, 125) if args.target_mode == "capped-125" else y_test_raw
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
+    cfg = checkpoint["model_config"]
+    if X_test.shape[2] != cfg["input_size"]:
+        raise ValueError(f"Checkpoint expects {cfg['input_size']} features but data has {X_test.shape[2]}. "
+                         "Use the matching feature configuration and output directory.")
+    model = LSTMRegressor(**cfg).to(device)
+    model.load_state_dict(checkpoint["model_state_dict"])
+    model.eval()
+    loader = DataLoader(TensorDataset(torch.from_numpy(X_test), torch.from_numpy(y_test)), batch_size=args.batch_size)
+    preds, targets = [], []
+    with torch.no_grad():
+        for xb, yb in loader:
+            preds.append(model(xb.to(device)).cpu().numpy())
+            targets.append(yb.numpy())
+    y_pred = np.concatenate(preds)
+    y_true = np.concatenate(targets)
+    # RUL is nonnegative; clip predictions for reporting, not during training.
+    y_pred = np.maximum(y_pred, 0.0)
+    metrics = regression_metrics(y_true, y_pred)
+    metrics.update({
+        "target_mode": args.target_mode,
+        "prediction_min": float(y_pred.min()),
+        "prediction_max": float(y_pred.max()),
+        "true_rul_min": float(y_true.min()),
+        "true_rul_max": float(y_true.max()),
+        "checkpoint": str(ckpt_path),
+        "data": str(data_path),
+    })
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("w", encoding="utf-8") as f:
+        json.dump(metrics, f, indent=2)
+    pred_path = output.with_name(output.stem + "_predictions.csv")
+    import pandas as pd
+    pd.DataFrame({
+        "engine_id": test_units,
+        "true_rul": y_true,
+        "predicted_rul": y_pred,
+        "error_pred_minus_true": y_pred - y_true,
+    }).to_csv(pred_path, index=False)
+    print(json.dumps(metrics, indent=2))
+    print(f"Predictions: {pred_path}")
+
+if __name__ == "__main__":
+    main()

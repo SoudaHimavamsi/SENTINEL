@@ -1,0 +1,82 @@
+{
+  "data": "data/processed/fd001_sensor_plus_settings/FD001_windows.npz",
+  "seed": 42,
+  "device": "cuda",
+  "train_shape": [
+    14459,
+    30,
+    18
+  ],
+  "validation_shape": [
+    3272,
+    30,
+    18
+  ],
+  "validation_engine_count": 20,
+  "pseudo_terminal_points": 100,
+  "cutoff_fractions": [
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9
+  ],
+  "points_per_engine": {
+    "3": 5,
+    "5": 5,
+    "19": 5,
+    "22": 5,
+    "25": 5,
+    "26": 5,
+    "28": 5,
+    "34": 5,
+    "43": 5,
+    "51": 5,
+    "52": 5,
+    "53": 5,
+    "57": 5,
+    "60": 5,
+    "62": 5,
+    "72": 5,
+    "82": 5,
+    "93": 5,
+    "98": 5,
+    "100": 5
+  },
+  "checkpoint_selection_metric": "multi-cutoff pseudo-terminal RMSE using actual cycle numbers",
+  "best_epoch": 5,
+  "elapsed_seconds": 6.72,
+  "baseline_validation_all_windows": {
+    "mae": 36.51126198925856,
+    "rmse": 41.65510387436266,
+    "nasa_score": 752072.0333381834,
+    "mean_error_pred_minus_true": 4.570090037067975,
+    "late_prediction_fraction": 0.5012224938875306,
+    "n": 3272
+  },
+  "baseline_validation_pseudo_terminal": {
+    "mae": 30.97982294764506,
+    "rmse": 37.21409810593526,
+    "nasa_score": 12207.727400599508,
+    "mean_error_pred_minus_true": 23.361153606750122,
+    "late_prediction_fraction": 0.77,
+    "n": 100
+  },
+  "lstm_validation_all_windows": {
+    "mae": 9.957737578520856,
+    "rmse": 13.619775790384024,
+    "nasa_score": 10489.179172279646,
+    "mean_error_pred_minus_true": -1.490990159782629,
+    "late_prediction_fraction": 0.4031173594132029,
+    "n": 3272
+  },
+  "lstm_validation_pseudo_terminal": {
+    "mae": 9.915565090179443,
+    "rmse": 12.621749323898321,
+    "nasa_score": 251.6873203967837,
+    "mean_error_pred_minus_true": 2.581820011138916,
+    "late_prediction_fraction": 0.59,
+    "n": 100
+  },
+  "checkpoint": "runs/fd001_sensor_plus_settings_v1/best_model.pt"
+}

@@ -1,0 +1,20 @@
+{
+  "all_validation_windows": {
+    "mae": 36.51126198925856,
+    "rmse": 41.65510387436266,
+    "nasa_score": 752072.0333381834,
+    "mean_error_pred_minus_true": 4.570090037067975,
+    "late_prediction_fraction": 0.5012224938875306,
+    "n": 3272
+  },
+  "simulated_terminal_window_per_engine": {
+    "mae": 40.65,
+    "rmse": 45.79644937406081,
+    "nasa_score": 4198.944948078047,
+    "mean_error_pred_minus_true": 6.2311536067501265,
+    "late_prediction_fraction": 0.5,
+    "n": 20
+  },
+  "terminal_validation_engines": 20,
+  "checkpoint_selection_metric": "simulated truncated-engine validation RMSE (uncapped RUL)"
+}

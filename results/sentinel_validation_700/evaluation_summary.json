@@ -1,0 +1,156 @@
+{
+  "evaluation_mode": true,
+  "windows_successfully_evaluated": 700,
+  "expected_complete_windows": 1086,
+  "detector_agreements": 412,
+  "detector_disagreements": 288,
+  "uncertain_windows": 288,
+  "processing_errors": 0,
+  "groq_requests": 0,
+  "groq_failures": 0,
+  "review_reasons": {
+    "DETECTOR_DISAGREEMENT": 288
+  },
+  "anomaly_prevalence": 0.2671428571428571,
+  "changepoint_prevalence": 0.16714285714285715,
+  "metrics": {
+    "cnn_anomaly": {
+      "sample_count": 700,
+      "confusion_matrix": [
+        [
+          364,
+          149
+        ],
+        [
+          0,
+          187
+        ]
+      ],
+      "precision": 0.5565476190476191,
+      "recall": 1.0,
+      "f1": 0.7151051625239006,
+      "false_positive_rate": 0.290448343079922
+    },
+    "isolation_forest_anomaly": {
+      "sample_count": 700,
+      "confusion_matrix": [
+        [
+          453,
+          60
+        ],
+        [
+          187,
+          0
+        ]
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.11695906432748537
+    },
+    "combined_or_anomaly": {
+      "sample_count": 700,
+      "confusion_matrix": [
+        [
+          358,
+          155
+        ],
+        [
+          0,
+          187
+        ]
+      ],
+      "precision": 0.5467836257309941,
+      "recall": 1.0,
+      "f1": 0.7069943289224953,
+      "false_positive_rate": 0.30214424951267055
+    },
+    "combined_and_anomaly": {
+      "sample_count": 700,
+      "confusion_matrix": [
+        [
+          459,
+          54
+        ],
+        [
+          187,
+          0
+        ]
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.10526315789473684
+    },
+    "changepoint": {
+      "sample_count": 700,
+      "detector_predictions_available": false,
+      "note": "The current detectors predict anomaly, not changepoint."
+    }
+  },
+  "isolation_forest_score_distribution": {
+    "count": 700,
+    "minimum": -0.08273937084964511,
+    "maximum": 0.10859537580069012,
+    "mean": 0.05669952162915694,
+    "std": 0.04480026281571429,
+    "percentiles": {
+      "1": -0.08081023415956862,
+      "5": -0.07737188979897536,
+      "10": 0.019407756273034423,
+      "25": 0.05322034590785632,
+      "50": 0.06933251280112243,
+      "75": 0.07895301229225263,
+      "90": 0.09365353973233248,
+      "95": 0.09856725899668053,
+      "99": 0.105552071663187
+    },
+    "fraction_below_zero": 0.08571428571428572,
+    "fraction_below_configured_threshold": 0.08571428571428572,
+    "fraction_classified_anomalous": 0.08571428571428572
+  },
+  "isolation_forest_score_by_ground_truth": {
+    "0": {
+      "count": 513,
+      "minimum": -0.08273937084964511,
+      "maximum": 0.10859537580069012,
+      "mean": 0.05468244431561607,
+      "std": 0.051638784097670226,
+      "percentiles": {
+        "1": -0.08164206208965992,
+        "5": -0.07827019303592946,
+        "10": -0.0746171078393981,
+        "25": 0.05676458632614001,
+        "50": 0.07137953163371946,
+        "75": 0.08192747782472637,
+        "90": 0.09673238696463306,
+        "95": 0.09966724640199823,
+        "99": 0.10708049053133245
+      },
+      "fraction_below_zero": 0.11695906432748537,
+      "fraction_below_configured_threshold": 0.11695906432748537,
+      "fraction_classified_anomalous": 0.08571428571428572
+    },
+    "1": {
+      "count": 187,
+      "minimum": 0.038222621140655166,
+      "maximum": 0.08260062454896494,
+      "mean": 0.06223300110427174,
+      "std": 0.012492590502796995,
+      "percentiles": {
+        "1": 0.038896129095520315,
+        "5": 0.04422302590137395,
+        "10": 0.04625093243113929,
+        "25": 0.05077464621776212,
+        "50": 0.06137217163824904,
+        "75": 0.0742669730874182,
+        "90": 0.07900269882674328,
+        "95": 0.07983852846045918,
+        "99": 0.08126724649925259
+      },
+      "fraction_below_zero": 0.0,
+      "fraction_below_configured_threshold": 0.0,
+      "fraction_classified_anomalous": 0.08571428571428572
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "horizon_count": 5,
+  "per_horizon": [
+    {
+      "mae": 12.22567143121917,
+      "rmse": 19.052733454557842,
+      "nasa_score": 403244.03198552295,
+      "mean_error_pred_minus_true": -5.541678721714953,
+      "late_prediction_fraction": 0.31138259833134685,
+      "n": 10068
+    },
+    {
+      "mae": 12.232626898596815,
+      "rmse": 18.962891514241537,
+      "nasa_score": 378330.1088878004,
+      "mean_error_pred_minus_true": -5.303612898865009,
+      "late_prediction_fraction": 0.3265792610250298,
+      "n": 10068
+    },
+    {
+      "mae": 12.262647123139294,
+      "rmse": 18.887553310887306,
+      "nasa_score": 358898.7975564042,
+      "mean_error_pred_minus_true": -5.109810231849226,
+      "late_prediction_fraction": 0.338398887564561,
+      "n": 10068
+    },
+    {
+      "mae": 12.290034113639065,
+      "rmse": 18.854523580983454,
+      "nasa_score": 342571.7769251579,
+      "mean_error_pred_minus_true": -4.995669050015625,
+      "late_prediction_fraction": 0.34674215335717123,
+      "n": 10068
+    },
+    {
+      "mae": 12.348539519529638,
+      "rmse": 18.787551772864767,
+      "nasa_score": 321187.29268762877,
+      "mean_error_pred_minus_true": -4.779643085136578,
+      "late_prediction_fraction": 0.3593563766388558,
+      "n": 10068
+    }
+  ],
+  "mean_mae": 12.271903817224796,
+  "mean_rmse": 18.909050726706983,
+  "mean_nasa_score": 360846.40160850284,
+  "data": "data/processed/fd004_seed42_w50/FD004_windows.npz",
+  "checkpoint": "runs/fd004_multistep_h5_seed42/best_model.pt",
+  "horizon": 5,
+  "target_convention": "validation RUL minus future cycle offsets, clipped at zero"
+}

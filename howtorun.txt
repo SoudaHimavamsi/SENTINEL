@@ -1,0 +1,33 @@
+Set the provider key before running:
+
+export GROQ_API_KEY="your-key" (for Linux)
+$env:GROQ_API_KEY="gsk_your_key_here"  (for Powershell)
+set GROQ_API_KEY=gsk_your_key_here  (for Command prompt)
+
+
+Then run:
+
+python main.py
+
+Batch detector-only evaluation of every complete sliding window:
+
+python main.py --batch --disable-groq --evaluate-ground-truth \
+  --csv valve1/1.csv --output-dir results/sentinel_batch
+
+Batch mode excludes a final incomplete window because inference reuses the
+configured Preprocessor window size and stride. Ground-truth annotations are
+included only with --evaluate-ground-truth and are never sent to Groq or used
+for model inference. Use --max-windows for a debugging limit, --resume to
+continue an existing export, and --review-cnn-margin/--review-if-margin to
+flag near-threshold outputs.
+Interactive review can use --continuous-review to process every disagreement
+until the CSV ends or Ctrl+C; completed human decisions are persisted first.
+
+Optional configuration:
+
+python main.py \
+  --csv valve1/1.csv \
+  --max-windows 10 \
+  --memory-dir memory/chromadb
+
+The runner stops at the first disagreement, sends the detector evidence and top-3 historical cases to Groq, prints the returned recommendation/rationale, and then prompts the human for the final action.

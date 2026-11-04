@@ -1,0 +1,135 @@
+{
+  "evaluation_mode": true,
+  "windows_successfully_evaluated": 100,
+  "expected_complete_windows": 1086,
+  "detector_agreements": 96,
+  "detector_disagreements": 4,
+  "uncertain_windows": 4,
+  "processing_errors": 0,
+  "groq_requests": 0,
+  "groq_failures": 0,
+  "review_reasons": {
+    "DETECTOR_DISAGREEMENT": 4
+  },
+  "anomaly_prevalence": 0.0,
+  "changepoint_prevalence": 0.0,
+  "metrics": {
+    "cnn_anomaly": {
+      "sample_count": 100,
+      "confusion_matrix": [
+        [
+          96,
+          4
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.04
+    },
+    "isolation_forest_anomaly": {
+      "sample_count": 100,
+      "confusion_matrix": [
+        [
+          100,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.0
+    },
+    "combined_or_anomaly": {
+      "sample_count": 100,
+      "confusion_matrix": [
+        [
+          96,
+          4
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.04
+    },
+    "combined_and_anomaly": {
+      "sample_count": 100,
+      "confusion_matrix": [
+        [
+          100,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.0
+    },
+    "changepoint": {
+      "sample_count": 100,
+      "detector_predictions_available": false,
+      "note": "The current detectors predict anomaly, not changepoint."
+    }
+  },
+  "isolation_forest_score_distribution": {
+    "count": 100,
+    "minimum": 0.05852340166454767,
+    "maximum": 0.08301476665072866,
+    "mean": 0.0722538081378095,
+    "std": 0.006420540576981277,
+    "percentiles": {
+      "1": 0.05932956253682425,
+      "5": 0.060898109806794984,
+      "10": 0.06193546375177762,
+      "25": 0.06774598973621758,
+      "50": 0.07333579324994405,
+      "75": 0.0780201500592092,
+      "90": 0.07940708684784968,
+      "95": 0.07983691529154342,
+      "99": 0.08286334588623641
+    },
+    "fraction_below_zero": 0.0,
+    "fraction_below_configured_threshold": 0.0,
+    "fraction_classified_anomalous": 0.0
+  },
+  "isolation_forest_score_by_ground_truth": {
+    "0": {
+      "count": 100,
+      "minimum": 0.05852340166454767,
+      "maximum": 0.08301476665072866,
+      "mean": 0.0722538081378095,
+      "std": 0.006420540576981277,
+      "percentiles": {
+        "1": 0.05932956253682425,
+        "5": 0.060898109806794984,
+        "10": 0.06193546375177762,
+        "25": 0.06774598973621758,
+        "50": 0.07333579324994405,
+        "75": 0.0780201500592092,
+        "90": 0.07940708684784968,
+        "95": 0.07983691529154342,
+        "99": 0.08286334588623641
+      },
+      "fraction_below_zero": 0.0,
+      "fraction_below_configured_threshold": 0.0,
+      "fraction_classified_anomalous": 0.0
+    }
+  }
+}

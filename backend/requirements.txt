@@ -1,0 +1,6 @@
+# The integration layer reuses the existing component environments.
+# Install the component requirements from:
+#   cmapss_requirements.txt
+#   requirements.txt
+#
+# No dependency installation is performed by the integration task.

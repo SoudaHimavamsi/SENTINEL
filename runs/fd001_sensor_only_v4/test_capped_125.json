@@ -1,0 +1,15 @@
+{
+  "mae": 10.51581151485443,
+  "rmse": 15.015012650805552,
+  "nasa_score": 310.0513693103468,
+  "mean_error_pred_minus_true": -3.8650001955032347,
+  "late_prediction_fraction": 0.5,
+  "n": 100,
+  "target_mode": "capped-125",
+  "prediction_min": 7.865868091583252,
+  "prediction_max": 121.75334167480469,
+  "true_rul_min": 7.0,
+  "true_rul_max": 125.0,
+  "checkpoint": "runs/fd001_sensor_only_v4/best_model.pt",
+  "data": "data/processed/fd001_sensor_only/FD001_windows.npz"
+}

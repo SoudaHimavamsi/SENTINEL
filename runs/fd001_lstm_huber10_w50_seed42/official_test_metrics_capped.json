@@ -1,0 +1,15 @@
+{
+  "mae": 11.340724940299987,
+  "rmse": 15.651480682796898,
+  "nasa_score": 352.9287695844015,
+  "mean_error_pred_minus_true": -3.8166970014572144,
+  "late_prediction_fraction": 0.44,
+  "n": 100,
+  "target_mode": "capped-125",
+  "prediction_min": 5.3748955726623535,
+  "prediction_max": 121.51988983154297,
+  "true_rul_min": 7.0,
+  "true_rul_max": 125.0,
+  "checkpoint": "runs/fd001_lstm_huber10_w50_seed42/best_model.pt",
+  "data": "data/processed/fd001_seed42_w50/FD001_windows.npz"
+}

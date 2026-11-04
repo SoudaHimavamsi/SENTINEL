@@ -1,0 +1,8 @@
+{
+  "raw_dir": "data/raw",
+  "report_dir": "reports",
+  "subset": "FD001",
+  "rul_cap": 125,
+  "expected_columns": 26,
+  "seed": 42
+}

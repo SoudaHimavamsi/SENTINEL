@@ -1,0 +1,146 @@
+[
+  {
+    "epoch": 1,
+    "train_loss": 6607.5888575185645,
+    "val_all_mae": 56.137871448043995,
+    "val_all_rmse": 67.45339348091278,
+    "val_pseudo_mae": 41.73633628845215,
+    "val_pseudo_rmse": 50.744140749337646,
+    "val_pseudo_nasa_score": 24640.019110615613
+  },
+  {
+    "epoch": 2,
+    "train_loss": 3971.604329024211,
+    "val_all_mae": 39.772773898079535,
+    "val_all_rmse": 47.34254154397129,
+    "val_pseudo_mae": 25.85937473297119,
+    "val_pseudo_rmse": 31.53531535667691,
+    "val_pseudo_nasa_score": 2832.8184786475767
+  },
+  {
+    "epoch": 3,
+    "train_loss": 2082.4724592454363,
+    "val_all_mae": 35.29777182576384,
+    "val_all_rmse": 40.549697996089485,
+    "val_pseudo_mae": 28.455567626953126,
+    "val_pseudo_rmse": 33.85184752486352,
+    "val_pseudo_nasa_score": 6952.337055897572
+  },
+  {
+    "epoch": 4,
+    "train_loss": 1055.646801939105,
+    "val_all_mae": 15.442938187328222,
+    "val_all_rmse": 19.2703666983326,
+    "val_pseudo_mae": 14.685412015914917,
+    "val_pseudo_rmse": 19.8742796865643,
+    "val_pseudo_nasa_score": 1272.5293373912893
+  },
+  {
+    "epoch": 5,
+    "train_loss": 526.3364786582418,
+    "val_all_mae": 14.435713937687675,
+    "val_all_rmse": 18.678056645938966,
+    "val_pseudo_mae": 15.045878458023072,
+    "val_pseudo_rmse": 20.570169315890574,
+    "val_pseudo_nasa_score": 1573.7002072699531
+  },
+  {
+    "epoch": 6,
+    "train_loss": 500.2490530486154,
+    "val_all_mae": 14.890302106696582,
+    "val_all_rmse": 19.599779101614587,
+    "val_pseudo_mae": 16.950591049194337,
+    "val_pseudo_rmse": 22.7033085437073,
+    "val_pseudo_nasa_score": 2357.0835938381606
+  },
+  {
+    "epoch": 7,
+    "train_loss": 480.64110270585167,
+    "val_all_mae": 14.717748783923126,
+    "val_all_rmse": 19.220096602439913,
+    "val_pseudo_mae": 16.136346254348755,
+    "val_pseudo_rmse": 21.529575182440084,
+    "val_pseudo_nasa_score": 1920.8280803349019
+  },
+  {
+    "epoch": 8,
+    "train_loss": 467.5972329319114,
+    "val_all_mae": 14.752065596059172,
+    "val_all_rmse": 19.408451352016403,
+    "val_pseudo_mae": 16.279951400756836,
+    "val_pseudo_rmse": 21.68446794214943,
+    "val_pseudo_nasa_score": 2025.2873274660078
+  },
+  {
+    "epoch": 9,
+    "train_loss": 422.88829901666924,
+    "val_all_mae": 14.842926453954663,
+    "val_all_rmse": 19.724792510537558,
+    "val_pseudo_mae": 16.277812900543214,
+    "val_pseudo_rmse": 22.315562352435734,
+    "val_pseudo_nasa_score": 2646.362605898223
+  },
+  {
+    "epoch": 10,
+    "train_loss": 400.45596857354195,
+    "val_all_mae": 15.457578851568998,
+    "val_all_rmse": 20.18887483636294,
+    "val_pseudo_mae": 17.122537503242494,
+    "val_pseudo_rmse": 22.377499236164194,
+    "val_pseudo_nasa_score": 2590.612098209366
+  },
+  {
+    "epoch": 11,
+    "train_loss": 369.1503335178489,
+    "val_all_mae": 14.670101396469684,
+    "val_all_rmse": 19.386185787403026,
+    "val_pseudo_mae": 15.755146236419678,
+    "val_pseudo_rmse": 21.494645404926086,
+    "val_pseudo_nasa_score": 2966.9519964940373
+  },
+  {
+    "epoch": 12,
+    "train_loss": 345.0673628703202,
+    "val_all_mae": 15.826547441272517,
+    "val_all_rmse": 20.797345332263706,
+    "val_pseudo_mae": 17.543791675567626,
+    "val_pseudo_rmse": 23.090100379252704,
+    "val_pseudo_nasa_score": 3135.6052173653675
+  },
+  {
+    "epoch": 13,
+    "train_loss": 324.824968847898,
+    "val_all_mae": 14.234359510595752,
+    "val_all_rmse": 19.109341324159114,
+    "val_pseudo_mae": 16.342434024810792,
+    "val_pseudo_rmse": 22.08105562279457,
+    "val_pseudo_nasa_score": 3151.050459647461
+  },
+  {
+    "epoch": 14,
+    "train_loss": 322.56325055112933,
+    "val_all_mae": 14.242948074941848,
+    "val_all_rmse": 18.735164324643566,
+    "val_pseudo_mae": 15.693552737236024,
+    "val_pseudo_rmse": 21.438141447581355,
+    "val_pseudo_nasa_score": 4250.998640609158
+  },
+  {
+    "epoch": 15,
+    "train_loss": 302.28037118439624,
+    "val_all_mae": 13.994075530761215,
+    "val_all_rmse": 18.537106352723626,
+    "val_pseudo_mae": 15.851477923393249,
+    "val_pseudo_rmse": 21.64925573351715,
+    "val_pseudo_nasa_score": 4027.897207192081
+  },
+  {
+    "epoch": 16,
+    "train_loss": 286.1349789458926,
+    "val_all_mae": 14.139999517823329,
+    "val_all_rmse": 19.315262361672513,
+    "val_pseudo_mae": 16.119279556274414,
+    "val_pseudo_rmse": 22.525189733241238,
+    "val_pseudo_nasa_score": 3780.130540072962
+  }
+]

@@ -1,0 +1,345 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { SensorId, SensorMeta, VerifiedBenchmarkMetric } from '../types/sentinel';
+
+/**
+ * 8 Monitored SKAB Sensors Reference Specifications
+ * (Configured operational envelopes from SKAB testbench benchmark)
+ */
+export const SENSOR_METADATA: Record<SensorId, SensorMeta> = {
+  Accelerometer1RMS: {
+    id: 'Accelerometer1RMS',
+    label: 'Accelerometer 1 RMS',
+    unit: 'g',
+    normalMin: 0.024,
+    normalMax: 0.028,
+    warningLow: 0.022,
+    warningHigh: 0.035,
+    description: 'Pump housing radial vibration RMS',
+    precision: 5,
+  },
+  Accelerometer2RMS: {
+    id: 'Accelerometer2RMS',
+    label: 'Accelerometer 2 RMS',
+    unit: 'g',
+    normalMin: 0.036,
+    normalMax: 0.042,
+    warningLow: 0.034,
+    warningHigh: 0.055,
+    description: 'Pump housing axial vibration RMS',
+    precision: 5,
+  },
+  Current: {
+    id: 'Current',
+    label: 'Current',
+    unit: 'A',
+    normalMin: 0.65,
+    normalMax: 1.35,
+    warningLow: 0.45,
+    warningHigh: 1.75,
+    description: 'Motor electric current draw',
+    precision: 3,
+  },
+  Pressure: {
+    id: 'Pressure',
+    label: 'Pressure',
+    unit: 'bar',
+    normalMin: 0.04,
+    normalMax: 0.42,
+    warningLow: 0.02,
+    warningHigh: 0.65,
+    description: 'Hydraulic loop hydraulic line pressure',
+    precision: 3,
+  },
+  Temperature: {
+    id: 'Temperature',
+    label: 'Temperature',
+    unit: '°C',
+    normalMin: 74.5,
+    normalMax: 76.5,
+    warningLow: 72.0,
+    warningHigh: 79.5,
+    description: 'Internal circulating fluid temperature',
+    precision: 2,
+  },
+  Thermocouple: {
+    id: 'Thermocouple',
+    label: 'Thermocouple',
+    unit: '°C',
+    normalMin: 25.2,
+    normalMax: 26.2,
+    warningLow: 24.0,
+    warningHigh: 28.0,
+    description: 'Ambient testing chamber thermocouple probe',
+    precision: 2,
+  },
+  Voltage: {
+    id: 'Voltage',
+    label: 'Voltage',
+    unit: 'V',
+    normalMin: 228.0,
+    normalMax: 248.0,
+    warningLow: 215.0,
+    warningHigh: 255.0,
+    description: 'Input supply voltage across three-phase terminal',
+    precision: 1,
+  },
+  'Volume Flow RateRMS': {
+    id: 'Volume Flow RateRMS',
+    label: 'Volume Flow Rate RMS',
+    unit: 'L/min',
+    normalMin: 31.8,
+    normalMax: 33.2,
+    warningLow: 29.5,
+    warningHigh: 35.0,
+    description: 'Coolant volumetric flow rate RMS',
+    precision: 2,
+  },
+};
+
+export const SENSOR_LIST: SensorId[] = [
+  'Accelerometer1RMS',
+  'Accelerometer2RMS',
+  'Current',
+  'Pressure',
+  'Temperature',
+  'Thermocouple',
+  'Voltage',
+  'Volume Flow RateRMS',
+];
+
+/**
+ * Genuine Measured Benchmark Results from results/fusion_validation.csv
+ * These are the real, unedited metrics measured in the capstone repository.
+ */
+export const VERIFIED_BENCHMARK_RESULTS: VerifiedBenchmarkMetric[] = [
+  {
+    experiment: 'valve1/11.csv',
+    name: 'valve1/11.csv (High-Precision Run)',
+    windowsCount: 1082,
+    normalWindows: 624,
+    anomalyWindows: 458,
+    cnn: {
+      precision: 0.9588,
+      recall: 0.7118,
+      f1Score: 0.817,
+      rocAuc: 0.8825,
+      threshold: 0.398,
+    },
+    isolationForest: {
+      precision: 0.4595,
+      recall: 0.9651,
+      f1Score: 0.6225,
+      rocAuc: 0.4908,
+      threshold: 0.0853,
+    },
+    fusion: {
+      precision: 0.9589,
+      recall: 0.6616,
+      f1Score: 0.7829,
+      rocAuc: 0.7999,
+      threshold: 0.5065,
+    },
+  },
+  {
+    experiment: 'valve1/3.csv',
+    name: 'valve1/3.csv (Valve 1 Run 3)',
+    windowsCount: 1090,
+    normalWindows: 627,
+    anomalyWindows: 463,
+    cnn: {
+      precision: 0.6466,
+      recall: 0.7667,
+      f1Score: 0.7016,
+      rocAuc: 0.7937,
+      threshold: 0.3339,
+    },
+    isolationForest: {
+      precision: 0.5684,
+      recall: 0.9417,
+      f1Score: 0.7089,
+      rocAuc: 0.7662,
+      threshold: 0.0849,
+    },
+    fusion: {
+      precision: 0.8041,
+      recall: 0.6739,
+      f1Score: 0.7333,
+      rocAuc: 0.7749,
+      threshold: 0.4395,
+    },
+  },
+  {
+    experiment: 'valve2/0.csv',
+    name: 'valve2/0.csv (Valve 2 Mechanical Fault)',
+    windowsCount: 1066,
+    normalWindows: 613,
+    anomalyWindows: 453,
+    cnn: {
+      precision: 0.7486,
+      recall: 0.8675,
+      f1Score: 0.8037,
+      rocAuc: 0.8649,
+      threshold: 0.1253,
+    },
+    isolationForest: {
+      precision: 0.6098,
+      recall: 0.7108,
+      f1Score: 0.6565,
+      rocAuc: 0.6326,
+      threshold: 0.0864,
+    },
+    fusion: {
+      precision: 0.6594,
+      recall: 0.936,
+      f1Score: 0.7737,
+      rocAuc: 0.8245,
+      threshold: 0.1981,
+    },
+  },
+  {
+    experiment: 'valve2/3.csv',
+    name: 'valve2/3.csv (Valve 2 Run 3)',
+    windowsCount: 936,
+    normalWindows: 505,
+    anomalyWindows: 431,
+    cnn: {
+      precision: 1.0,
+      recall: 0.7239,
+      f1Score: 0.8398,
+      rocAuc: 0.8391,
+      threshold: 0.485,
+    },
+    isolationForest: {
+      precision: 0.4605,
+      recall: 1.0,
+      f1Score: 0.6306,
+      rocAuc: 0.3584,
+      threshold: 0.0815,
+    },
+    fusion: {
+      precision: 0.9527,
+      recall: 0.6543,
+      f1Score: 0.7758,
+      rocAuc: 0.8571,
+      threshold: 0.5467,
+    },
+  },
+  {
+    experiment: 'other/12.csv',
+    name: 'other/12.csv (General Fault 12)',
+    windowsCount: 1078,
+    normalWindows: 621,
+    anomalyWindows: 457,
+    cnn: {
+      precision: 0.4239,
+      recall: 1.0,
+      f1Score: 0.5954,
+      rocAuc: 0.4837,
+      threshold: 0.3893,
+    },
+    isolationForest: {
+      precision: 0.7401,
+      recall: 0.698,
+      f1Score: 0.7185,
+      rocAuc: 0.6978,
+      threshold: 0.0917,
+    },
+    fusion: {
+      precision: 0.4263,
+      recall: 0.9934,
+      f1Score: 0.5966,
+      rocAuc: 0.6355,
+      threshold: 0.2335,
+    },
+  },
+  {
+    experiment: 'other/15.csv',
+    name: 'other/15.csv (General Fault 15)',
+    windowsCount: 1088,
+    normalWindows: 628,
+    anomalyWindows: 460,
+    cnn: {
+      precision: 0.4228,
+      recall: 1.0,
+      f1Score: 0.5943,
+      rocAuc: 0.5024,
+      threshold: 0.2543,
+    },
+    isolationForest: {
+      precision: 0.6732,
+      recall: 0.6674,
+      f1Score: 0.6703,
+      rocAuc: 0.7117,
+      threshold: 0.1902,
+    },
+    fusion: {
+      precision: 0.605,
+      recall: 0.6326,
+      f1Score: 0.6185,
+      rocAuc: 0.6232,
+      threshold: 0.1849,
+    },
+  },
+  {
+    experiment: 'other/18.csv',
+    name: 'other/18.csv (General Fault 18)',
+    windowsCount: 1086,
+    normalWindows: 625,
+    anomalyWindows: 461,
+    cnn: {
+      precision: 0.5213,
+      recall: 0.7158,
+      f1Score: 0.6033,
+      rocAuc: 0.6242,
+      threshold: 0.4337,
+    },
+    isolationForest: {
+      precision: 0.4245,
+      recall: 1.0,
+      f1Score: 0.596,
+      rocAuc: 0.5383,
+      threshold: 0.1856,
+    },
+    fusion: {
+      precision: 0.4245,
+      recall: 1.0,
+      f1Score: 0.596,
+      rocAuc: 0.584,
+      threshold: 0.023,
+    },
+  },
+];
+
+/**
+ * Macro average across all 7 evaluated validation datasets in results/fusion_validation.csv
+ */
+export const VERIFIED_MACRO_AVERAGE = {
+  totalWindows: 7426,
+  totalNormal: 4243,
+  totalAnomaly: 3183,
+  cnn: {
+    precision: 0.6746,
+    recall: 0.8265,
+    f1Score: 0.7079,
+    rocAuc: 0.713,
+    threshold: 0.3457,
+  },
+  isolationForest: {
+    precision: 0.5552,
+    recall: 0.8978,
+    f1Score: 0.6585,
+    rocAuc: 0.5994,
+    threshold: 0.1145,
+  },
+  fusion: {
+    precision: 0.6896,
+    recall: 0.8451,
+    f1Score: 0.6967,
+    rocAuc: 0.7284,
+    threshold: 0.3046,
+  },
+};

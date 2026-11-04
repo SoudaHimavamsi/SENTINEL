@@ -1,0 +1,50 @@
+{
+  "subset": "FD001",
+  "created_utc": "2026-10-19T09:13:58.692536+00:00",
+  "python_version": "3.12.14 (main, Sep  2 2026, 23:27:36) [GCC 15.3.0]",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "pandas_version": "3.0.6",
+  "sklearn_version": "1.9.1",
+  "rul_cap": 125,
+  "files": {
+    "train": "data/raw/train_FD001.txt",
+    "test": "data/raw/test_FD001.txt",
+    "official_test_rul": "data/raw/RUL_FD001.txt"
+  },
+  "shapes": {
+    "train_rows": 20631,
+    "train_engines": 100,
+    "test_rows": 13096,
+    "test_engines": 100,
+    "columns_per_row": 26
+  },
+  "cycle_ranges": {
+    "train_min": 1,
+    "train_max": 362,
+    "test_min": 1,
+    "test_max": 303
+  },
+  "label_summary": {
+    "uncapped_train_rul_min": 0,
+    "uncapped_train_rul_max": 361,
+    "training_target_min": 0,
+    "training_target_max": 125,
+    "official_test_rul_min": 7.0,
+    "official_test_rul_max": 145.0
+  },
+  "checks": {
+    "train_has_26_columns": true,
+    "test_has_26_columns": true,
+    "train_trajectories_contiguous_from_cycle_1": true,
+    "test_trajectories_contiguous_from_cycle_1": true,
+    "official_rul_count_matches_test_engines": true,
+    "all_numeric_values_finite": true
+  },
+  "all_checks_passed": true,
+  "notes": [
+    "No scaler is fitted in this phase.",
+    "Official test RUL labels are joined only for validation/reporting.",
+    "Engine IDs are identifiers, not model features.",
+    "Training labels assume training trajectories are complete run-to-failure trajectories."
+  ]
+}

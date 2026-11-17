@@ -13,6 +13,8 @@ from __future__ import annotations
 import asyncio
 import os
 import threading
+import csv
+import json
 from contextlib import asynccontextmanager
 from datetime import date, datetime
 from pathlib import Path
@@ -21,7 +23,7 @@ from typing import Any
 import numpy as np
 import torch
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -32,6 +34,9 @@ from src.isolation_forest import load_detector
 from src.preprocess import ModelRouter, Preprocessor, resolve_dataset_root
 from src.sentinel_decision_pipeline import SentinelDecisionPipeline
 from src.temp_CNN import load_checkpoint
+from backend.app.adapters.rul import RULAdapter
+from backend.app.contracts import SensorEnvelope
+from backend.app.config import SentinelPaths
 
 ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
@@ -78,6 +83,41 @@ class HITLRequest(BaseModel):
     action: str
     override_diagnosis: str | None = None
     resolution: str | None = None
+    
+class RULWindowRequest(BaseModel):
+    engine_id: int = Field(ge=1)
+    window: list[list[float]]
+    timestamp: str | None = None
+    mc_samples: int | None = Field(default=None, ge=2)
+
+
+class RULForecastRequest(RULWindowRequest):
+    horizon: int = Field(ge=1)
+
+
+class RULObservationRequest(BaseModel):
+    asset_id: str
+    timestamp: str
+    source_dataset: str
+    sensor_values: dict[str, float]
+    sequence_id: str | None = None
+    operating_conditions: dict[str, float] | None = None
+    horizon: int | None = Field(default=None, ge=1)
+    mc_samples: int | None = Field(default=None, ge=2)
+
+
+class RULReplayRequest(BaseModel):
+    engine_id: int = Field(ge=1)
+    observations: list[RULObservationRequest] = Field(min_length=1)
+    horizon: int | None = Field(default=None, ge=1)
+    mc_samples: int | None = Field(default=None, ge=2)
+
+
+class RULSimulationStepRequest(BaseModel):
+    engine_id: int = Field(ge=1)
+    observation: RULObservationRequest
+    horizon: int | None = Field(default=None, ge=1)
+    mc_samples: int | None = Field(default=None, ge=2)
 
 
 class SentinelEngine:
@@ -119,6 +159,14 @@ class SentinelEngine:
             device=DEVICE,
             cnn_threshold=self.cnn_threshold,
             cnn_temperature=self.cnn_temperature,
+        )
+        paths = SentinelPaths.from_workspace(ROOT)
+        self.rul = RULAdapter(
+            rul_root=paths.rul_root,
+            checkpoint=paths.rul_checkpoint,
+            manifest=paths.rul_manifest,
+            scaler=paths.rul_scaler,
+            history=paths.rul_history,
         )
 
         self.pipeline: SentinelDecisionPipeline | None = None
@@ -382,6 +430,16 @@ def get_engine() -> SentinelEngine:
         raise HTTPException(status_code=503, detail="SENTINEL engine is starting.")
     return engine
 
+def build_rul_envelope(request: RULObservationRequest) -> SensorEnvelope:
+    return SensorEnvelope(
+        asset_id=request.asset_id,
+        timestamp=request.timestamp,
+        source_dataset=request.source_dataset,
+        sensor_values=request.sensor_values,
+        sequence_id=request.sequence_id,
+        operating_conditions=request.operating_conditions,
+    )
+
 
 @app.get("/")
 def root():
@@ -529,6 +587,53 @@ def resolve_review(case_id: str, request: HITLRequest):
         item["status"] = "ESCALATED_PENDING"
     return {"ok": True, **to_jsonable(result)}
 
+@app.get("/api/rul/status")
+def rul_status():
+    return to_jsonable(get_engine().rul.status())
+
+
+@app.post("/api/rul/predict")
+def rul_predict(request: RULWindowRequest):
+    try:
+        result = get_engine().rul.predict(request.model_dump())
+        return to_jsonable(result)
+    except (KeyError, TypeError, ValueError, FileNotFoundError, RuntimeError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/rul/forecast")
+def rul_forecast(request: RULForecastRequest):
+    try:
+        result = get_engine().rul.forecast(request.model_dump())
+        return to_jsonable(result)
+    except (KeyError, TypeError, ValueError, FileNotFoundError, RuntimeError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/rul/observe")
+def rul_observe(request: RULObservationRequest):
+    try:
+        envelope = build_rul_envelope(request)
+        result = get_engine().rul.observe(
+            envelope,
+            horizon=request.horizon,
+            mc_samples=request.mc_samples,
+        )
+        return to_jsonable(result)
+    except (KeyError, TypeError, ValueError, FileNotFoundError, RuntimeError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.get("/api/rul/history")
+def rul_history(
+    engine_id: int | None = None,
+    limit: int = Query(default=100, ge=1, le=1000),
+):
+    try:
+        result = get_engine().rul.history_events(engine_id, limit)
+        return to_jsonable(result)
+    except (ValueError, FileNotFoundError, RuntimeError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 @app.get("/api/evaluation")
 def evaluation_data():

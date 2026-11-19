@@ -21,3 +21,6 @@ matplotlib==3.11.2
 
 # Environment configuration
 python-dotenv==1.2.4
+
+fastapi
+uvicorn

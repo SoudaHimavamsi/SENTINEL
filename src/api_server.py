@@ -416,6 +416,7 @@ app = FastAPI(title="SENTINEL API", version="1.0.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
+        "https://sentinel-frontend-foxi.onrender.com",
         "http://192.168.0.100:3000",
         "http://192.168.0.106:3000",
         "http://localhost:3000",

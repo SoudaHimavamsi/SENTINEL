@@ -3,8 +3,11 @@
 .env
 .env.*
 !.env.example
+
+# Frontend environment files
 frontend/.env
 frontend/.env.*
+!frontend/.env.example
 
 # Python environment and cache
 .venv/
@@ -12,6 +15,7 @@ venv/
 __pycache__/
 .pytest_cache/
 *.pyc
+*.pyo
 
 # Node dependencies and builds
 node_modules/
@@ -25,12 +29,29 @@ build/
 *.key
 *.p12
 
-
-# Local project backup
-review2working_without_lib.zip
-frontend/public/assets/aistudio/Review2working_4c2e42a0.zip
-
+# Local databases and generated memory
+*.sqlite3
+memory/chromadb/
 memory/chromadb_backup_*/
 memory/hitl_pipeline_test/
 memory/hitl_pipeline_test2/
 memory/hitl_test_chromadb/
+
+# Local project backups
+**/review2working_without_lib.zip
+frontend/public/assets/aistudio/Review2working_4c2e42a0.zip
+
+# Temporary inventory
+rul_branch_inventory.txt
+
+# Generated RUL replay outputs
+runs/fd004_lstm_huber10_w50_seed42/replay_results*.json
+
+# Logs
+*.log
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -7,7 +7,6 @@ import React, { useState } from 'react';
 import {
   CheckCircle2,
   AlertTriangle,
-  RotateCcw,
   UserCheck,
   Cpu,
   Layers,
@@ -19,7 +18,7 @@ import {
   RefreshCw,
   AlertCircle,
 } from 'lucide-react';
-import { BackendReviewCase, HITLAction, HITLDiagnosis, SensorId } from '../types/sentinel';
+import { BackendReviewCase, HITLAction, HITLDiagnosis } from '../types/sentinel';
 import { SENSOR_METADATA, SENSOR_LIST } from '../services/verifiedBenchmark';
 
 interface HumanReviewPanelProps {

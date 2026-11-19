@@ -3,13 +3,14 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Header, DashboardSection } from './components/Header';
 import { StreamControlBar } from './components/StreamControlBar';
 import { SensorCard } from './components/SensorCard';
 import { InferenceStatusPanel } from './components/InferenceStatusPanel';
 import { HumanReviewPanel } from './components/HumanReviewPanel';
 import { ModelEvaluationPanel } from './components/ModelEvaluationPanel';
+import { RulMonitoringPanel } from './components/RulMonitoringPanel';
 import { ConnectionGuideModal } from './components/ConnectionGuideModal';
 import { SENSOR_METADATA, SENSOR_LIST } from './services/verifiedBenchmark';
 import { sentinelApi, TelemetryMessage } from './services/sentinelApi';
@@ -23,7 +24,17 @@ import {
   TelemetrySample,
   WindowInference,
 } from './types/sentinel';
-import { AlertCircle, RefreshCw, Radio, ExternalLink } from 'lucide-react';
+import {
+  AlertCircle,
+  RefreshCw,
+  ShieldCheck,
+  ShieldAlert,
+  Activity,
+  Cpu,
+  ArrowRight,
+  UserCheck,
+  AlertTriangle,
+} from 'lucide-react';
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<DashboardSection>('overview');
@@ -66,6 +77,15 @@ export default function App() {
   // Human Review state
   const [reviewCases, setReviewCases] = useState<BackendReviewCase[]>([]);
   const [isLoadingReviews, setIsLoadingReviews] = useState<boolean>(false);
+
+  // Overview metrics & alert tracking
+  const [anomalyCount, setAnomalyCount] = useState<number>(0);
+  const [recentAlert, setRecentAlert] = useState<{
+    windowIndex: number;
+    timestamp: string;
+    type: 'ANOMALY' | 'DISAGREEMENT';
+    message: string;
+  } | null>(null);
 
   // Check backend status and load initial state
   const checkBackend = useCallback(async () => {
@@ -207,6 +227,7 @@ export default function App() {
         windowIndex,
         timestamp,
         experiment: streamStatus?.experiment || selectedExperiment,
+        caseId: msg.case_id || (typeof msg.decision === 'object' ? msg.decision?.case_id : null),
         cnn: {
           prediction: cnnPred,
           prediction_label: cnnData.prediction_label || (cnnPred === 1 ? 'ANOMALY' : 'NORMAL'),
@@ -230,15 +251,35 @@ export default function App() {
           is_agreement: agreementData?.is_agreement ?? (agreeStatus === 'AGREE'),
         },
         tiebreaker: tiebreakerData || null,
-        finalDecision: msg.final_decision || msg.decision || (agreeStatus === 'AGREE' ? (cnnPred === 1 ? 'ANOMALY' : 'NORMAL') : 'PENDING_REVIEW'),
+        finalDecision: msg.final_decision || (typeof msg.decision === 'string' ? msg.decision : msg.decision?.agreement_status) || (agreeStatus === 'AGREE' ? (cnnPred === 1 ? 'ANOMALY' : 'NORMAL') : 'PENDING_REVIEW'),
         groundTruth: msg.ground_truth,
       };
 
       setCurrentInference(inference);
 
-      // If disagreement, refresh reviews to show in review panel
+      // Track anomaly counter & alert state
+      const isCurrentAnomaly =
+        inference.finalDecision === 'ANOMALY' || cnnPred === 1 || ifPred === 1 || msg.ground_truth === 1;
+
       if (agreeStatus === 'DISAGREE') {
         fetchReviews();
+        setRecentAlert({
+          windowIndex,
+          timestamp,
+          type: 'DISAGREEMENT',
+          message: `Model disagreement flagged (CNN=${cnnPred}, IF=${ifPred}). Phase 3 arbitration engaged.`,
+        });
+      } else if (isCurrentAnomaly) {
+        setRecentAlert({
+          windowIndex,
+          timestamp,
+          type: 'ANOMALY',
+          message: `Consensus anomaly detected in window #${windowIndex}. Plant alert active.`,
+        });
+      }
+
+      if (isCurrentAnomaly) {
+        setAnomalyCount((c) => c + 1);
       }
     }
   };
@@ -251,6 +292,8 @@ export default function App() {
   }) => {
     setIsActionPending(true);
     setActionError(null);
+    setAnomalyCount(0);
+    setRecentAlert(null);
     try {
       await sentinelApi.startStream({
         experiment: options.experiment,
@@ -315,6 +358,8 @@ export default function App() {
   const handleResetStream = async () => {
     setIsActionPending(true);
     setActionError(null);
+    setAnomalyCount(0);
+    setRecentAlert(null);
     try {
       await sentinelApi.resetStream();
       setStreamStatus(null);
@@ -344,7 +389,7 @@ export default function App() {
     overrideDiagnosis?: HITLDiagnosis,
     resolution?: string
   ) => {
-    const res = await sentinelApi.resolveReview(caseId, {
+    await sentinelApi.resolveReview(caseId, {
       action,
       override_diagnosis: overrideDiagnosis,
       resolution,
@@ -428,9 +473,164 @@ export default function App() {
           </div>
         )}
 
-        {/* Section A: Overview */}
+        {/* Section 1: Overview */}
         {activeSection === 'overview' && (
           <div className="space-y-6 animate-in fade-in duration-150">
+            {/* High-Level System Status & KPI Summary */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {/* KPI 1: Overall System Status */}
+              <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 shadow-sm flex flex-col justify-between">
+                <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
+                  <span className="font-semibold uppercase tracking-wider">System Status</span>
+                  {isAnomalyWindow ? (
+                    <ShieldAlert className="w-4 h-4 text-rose-400" />
+                  ) : backendStatus.isConnected ? (
+                    <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                  ) : (
+                    <Activity className="w-4 h-4 text-slate-500" />
+                  )}
+                </div>
+                <div>
+                  <div
+                    className={`text-base sm:text-lg font-bold font-mono ${
+                      !backendStatus.isConnected
+                        ? 'text-slate-400'
+                        : isAnomalyWindow
+                        ? 'text-rose-400'
+                        : streamStatus?.is_running
+                        ? 'text-emerald-400'
+                        : 'text-blue-400'
+                    }`}
+                  >
+                    {!backendStatus.isConnected
+                      ? 'OFFLINE'
+                      : isAnomalyWindow
+                      ? 'ANOMALY DETECTED'
+                      : streamStatus?.is_running
+                      ? streamStatus.is_paused
+                        ? 'PAUSED'
+                        : 'STREAMING LIVE'
+                      : 'READY / STANDBY'}
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    {!backendStatus.isConnected
+                      ? 'Backend server not responding'
+                      : streamStatus?.is_running
+                      ? `Processing window #${streamStatus.current_window ?? currentSample?.sampleIndex ?? 0}`
+                      : 'Awaiting SKAB stream replay'}
+                  </p>
+                </div>
+              </div>
+
+              {/* KPI 2: Anomaly Count */}
+              <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 shadow-sm flex flex-col justify-between">
+                <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
+                  <span className="font-semibold uppercase tracking-wider">Anomalies Detected</span>
+                  <AlertTriangle
+                    className={`w-4 h-4 ${anomalyCount > 0 ? 'text-amber-400' : 'text-slate-500'}`}
+                  />
+                </div>
+                <div>
+                  <div className="text-base sm:text-lg font-bold font-mono text-white">
+                    {anomalyCount} <span className="text-xs font-normal text-slate-400">Windows</span>
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    {currentInference?.finalDecision
+                      ? `Latest Window: ${currentInference.finalDecision}`
+                      : 'Session anomaly counter'}
+                  </p>
+                </div>
+              </div>
+
+              {/* KPI 3: Pending Human Reviews */}
+              <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 shadow-sm flex flex-col justify-between">
+                <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
+                  <span className="font-semibold uppercase tracking-wider">Pending Reviews</span>
+                  <UserCheck
+                    className={`w-4 h-4 ${pendingReviewCount > 0 ? 'text-amber-400' : 'text-slate-500'}`}
+                  />
+                </div>
+                <div>
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-base sm:text-lg font-bold font-mono text-white">
+                      {pendingReviewCount} <span className="text-xs font-normal text-slate-400">Cases</span>
+                    </span>
+                    {pendingReviewCount > 0 && (
+                      <button
+                        onClick={() => setActiveSection('review')}
+                        className="text-[11px] text-amber-400 hover:text-amber-300 font-medium flex items-center gap-0.5"
+                      >
+                        Inspect <ArrowRight className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    {pendingReviewCount > 0
+                      ? 'Disagreements awaiting arbitration'
+                      : 'All review cases resolved'}
+                  </p>
+                </div>
+              </div>
+
+              {/* KPI 4: Active Models & Pipeline */}
+              <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 shadow-sm flex flex-col justify-between">
+                <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
+                  <span className="font-semibold uppercase tracking-wider">Model Pipeline</span>
+                  <Cpu className="w-4 h-4 text-blue-400" />
+                </div>
+                <div>
+                  <div className="text-base sm:text-lg font-bold font-mono text-white">
+                    CNN &amp; IF Active
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-1 font-mono">
+                    CNN: {backendStatus.thresholds?.cnn?.toFixed(3) ?? '0.205'} · IF:{' '}
+                    {backendStatus.thresholds?.isolation_forest?.toFixed(1) ?? '0.0'}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Recent Alert Banner (When anomaly or disagreement active) */}
+            {recentAlert && (
+              <div
+                className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 text-xs ${
+                  recentAlert.type === 'DISAGREEMENT'
+                    ? 'bg-amber-950/30 border-amber-500/40 text-amber-200'
+                    : 'bg-rose-950/30 border-rose-500/40 text-rose-200'
+                }`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <AlertTriangle
+                    className={`w-4 h-4 shrink-0 ${
+                      recentAlert.type === 'DISAGREEMENT' ? 'text-amber-400' : 'text-rose-400'
+                    }`}
+                  />
+                  <div>
+                    <span className="font-bold uppercase tracking-wider mr-2 font-mono text-[11px]">
+                      {recentAlert.type}:
+                    </span>
+                    <span>{recentAlert.message}</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    onClick={() => setActiveSection('anomaly')}
+                    className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium flex items-center gap-1 transition-colors"
+                  >
+                    <span>View Anomaly Details</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </button>
+                  <button
+                    onClick={() => setRecentAlert(null)}
+                    className="text-slate-400 hover:text-white px-1"
+                    title="Dismiss alert"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Stream Control Bar */}
             <StreamControlBar
               experiments={experiments}
@@ -479,8 +679,12 @@ export default function App() {
                 })}
               </div>
             </div>
+          </div>
+        )}
 
-            {/* Inference Status Panel (Below Sensor Cards) */}
+        {/* Section 2: Anomaly Detection */}
+        {activeSection === 'anomaly' && (
+          <div className="space-y-6 animate-in fade-in duration-150">
             <InferenceStatusPanel
               inference={currentInference}
               onNavigateToReview={() => setActiveSection('review')}
@@ -490,7 +694,14 @@ export default function App() {
           </div>
         )}
 
-        {/* Section B: Human Review */}
+        {/* Section 3: RUL */}
+        {activeSection === 'rul' && (
+          <div className="animate-in fade-in duration-150">
+            <RulMonitoringPanel />
+          </div>
+        )}
+
+        {/* Section 4: Human Review */}
         {activeSection === 'review' && (
           <div className="animate-in fade-in duration-150">
             <HumanReviewPanel
@@ -503,7 +714,7 @@ export default function App() {
           </div>
         )}
 
-        {/* Section C: Model Evaluation */}
+        {/* Section 5: Model Evaluation */}
         {activeSection === 'evaluation' && (
           <div className="animate-in fade-in duration-150">
             <ModelEvaluationPanel />

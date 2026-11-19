@@ -9,11 +9,9 @@ import {
   Cpu,
   Layers,
   Shield,
-  FileText,
   Info,
   Database,
   RefreshCw,
-  AlertCircle,
 } from 'lucide-react';
 import {
   VERIFIED_BENCHMARK_RESULTS,

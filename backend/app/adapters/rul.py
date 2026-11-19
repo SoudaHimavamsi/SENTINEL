@@ -218,8 +218,17 @@ class RULAdapter:
     ) -> dict[str, Any]:
         values = self._window(envelope)
         service = self._load()
+        try:
+            engine_id = int(envelope.asset_id)
+        except ValueError:
+            import re
+            digits = re.findall(r"\d+", str(envelope.asset_id))
+            if digits:
+                engine_id = int(digits[-1])
+            else:
+                raise ValueError(f"Cannot extract integer engine_id from asset_id: {envelope.asset_id}")
         return service.ingest(
-            int(envelope.asset_id),
+            engine_id,
             values,
             timestamp=envelope.timestamp,
             horizon=horizon,

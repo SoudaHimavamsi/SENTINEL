@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { X, Terminal, Info, Cpu, Database, UserCheck, Shield, Laptop, Globe, AlertTriangle } from 'lucide-react';
+import { X, Laptop, Globe, AlertTriangle } from 'lucide-react';
 
 interface ConnectionGuideModalProps {
   isOpen: boolean;
@@ -25,7 +25,7 @@ export const ConnectionGuideModal: React.FC<ConnectionGuideModalProps> = ({ isOp
               <span className="text-xs font-semibold px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">
                 FASTAPI INTEGRATION
               </span>
-              <span className="text-xs text-slate-400">Local &amp; Remote Runtime Guide</span>
+              <span className="text-xs text-slate-400">Local &amp; Remote Runtime Guide ({apiUrl})</span>
             </div>
             <h2 className="text-xl font-bold text-white mt-1">
               SENTINEL: Backend Connection &amp; Architecture

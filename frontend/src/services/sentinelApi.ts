@@ -11,7 +11,8 @@ import {
   ResolveReviewPayload,
   StreamStartOptions,
   StreamStatusData,
-  WindowInference,
+  RulHistoryEvent,
+  RulStatusResponse,
 } from '../types/sentinel';
 
 /**
@@ -21,7 +22,7 @@ import {
  */
 const DEFAULT_API_URL =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_SENTINEL_API_URL) ||
-  'http://127.0.0.1:8000';
+  'http://192.168.0.100:8000';
 
 function deriveWebSocketUrl(apiUrl: string): string {
   if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_SENTINEL_WS_URL) {
@@ -38,6 +39,7 @@ export interface TelemetryMessage {
   data?: any;
   timestamp?: string;
   window_index?: number;
+  case_id?: string | null;
   current_window?: number;
   sensors?: Record<string, number>;
   telemetry?: Record<string, number>;
@@ -55,6 +57,9 @@ export interface TelemetryMessage {
     prediction: 0 | 1;
     prediction_label?: 'NORMAL' | 'ANOMALY';
     decision_score?: number;
+    decision_function?: number;
+    score_samples?: number;
+    raw_prediction?: number;
     score?: number;
     threshold?: number;
     interpretation?: string;
@@ -63,6 +68,9 @@ export interface TelemetryMessage {
     prediction: 0 | 1;
     prediction_label?: 'NORMAL' | 'ANOMALY';
     decision_score?: number;
+    decision_function?: number;
+    score_samples?: number;
+    raw_prediction?: number;
     score?: number;
     threshold?: number;
     interpretation?: string;
@@ -79,7 +87,11 @@ export interface TelemetryMessage {
     historical_cases?: any[];
   } | null;
   final_decision?: string;
-  decision?: string;
+  decision?: {
+    case_id?: string | null;
+    agreement_status?: string;
+    next_stage?: string;
+  } | string;
   ground_truth?: number | null;
 }
 
@@ -122,7 +134,11 @@ class SentinelApiService {
     this.connectWebSocket();
   }
 
-  private async request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  private async request<T>(
+    path: string,
+    options: RequestInit = {},
+    timeoutMs = 6000,
+  ): Promise<T> {
     const url = `${this.apiUrl}${path.startsWith('/') ? path : `/${path}`}`;
     const headers = {
       'Content-Type': 'application/json',
@@ -131,7 +147,7 @@ class SentinelApiService {
     };
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 6000);
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
     try {
       const response = await fetch(url, {
@@ -275,6 +291,84 @@ class SentinelApiService {
     return this.request('/api/telemetry/latest');
   }
 
+  async getRulStatus(): Promise<RulStatusResponse> {
+    return this.request<RulStatusResponse>('/api/rul/status');
+  }
+
+  async getRulHistory(engineId?: number, limit = 50): Promise<RulHistoryEvent[]> {
+    const query = new URLSearchParams({ limit: String(limit) });
+    if (engineId !== undefined) query.set('engine_id', String(engineId));
+    const data = await this.request<any>(`/api/rul/history?${query.toString()}`);
+    return Array.isArray(data) ? data : [];
+  }
+
+  async getFd004Replay(engineId?: number): Promise<{
+    dataset: string;
+    filename: string;
+    feature_names: string[];
+    window_size: number;
+    engine_ids: number[];
+    engine_id: number | null;
+    observations: Array<{
+      asset_id: string;
+      timestamp: string;
+      source_dataset: string;
+      sensor_values: Record<string, number>;
+      sequence_id: string;
+    }>;
+  }> {
+    const query = engineId === undefined ? '' : `?engine_id=${engineId}`;
+    return this.request(`/api/rul/replay/fd004${query}`, {}, 30000);
+  }
+
+  async runRulReplay(payload: {
+    engine_id: number;
+    observations: Array<{
+      asset_id: string;
+      timestamp: string;
+      source_dataset: string;
+      sensor_values: Record<string, number>;
+      sequence_id: string;
+    }>;
+    horizon?: number;
+    mc_samples?: number;
+  }): Promise<any> {
+    return this.request('/api/rul/replay', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }, 30000);
+  }
+
+  async resetRulSimulation(engineId: number): Promise<void> {
+    await this.request(`/api/rul/simulation/reset?engine_id=${engineId}`, {
+      method: 'POST',
+    });
+  }
+
+  async stepRulSimulation(payload: {
+    engine_id: number;
+    observation: {
+      asset_id: string;
+      timestamp: string;
+      source_dataset: string;
+      sensor_values: Record<string, number>;
+      sequence_id: string;
+    };
+    horizon?: number;
+    mc_samples?: number;
+  }): Promise<any> {
+    return this.request('/api/rul/simulation/step', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }, 15000);
+  }
+
+  async askTiebreaker(caseId: string): Promise<any> {
+    return this.request(`/api/hitl/${encodeURIComponent(caseId)}/ask-tiebreaker`, {
+      method: 'POST',
+    });
+  }
+
   /**
    * GET /api/reviews
    * Returns pending human review cases.
@@ -330,6 +424,10 @@ class SentinelApiService {
               provider: 'Groq',
             }
           : null,
+
+        tiebreaker_status: item.tiebreaker_status || (hasTiebreaker ? 'READY' : 'NOT_REQUESTED'),
+        tiebreaker_error: item.tiebreaker_error || null,
+        historical_cases: item.historical_cases || [],
 
         status: item.status || 'AWAITING_REVIEW',
       };

@@ -53,7 +53,7 @@ class FaultMemory:
         self.db_dir.mkdir(parents=True, exist_ok=True)
 
         self.embedding_model_name = embedding_model
-        self.embedder = SentenceTransformer(embedding_model)
+        self.embedder = SentenceTransformer(embedding_model, local_files_only=True)
 
         self.client = chromadb.PersistentClient(path=str(self.db_dir))
         self.collection = self.client.get_or_create_collection(

@@ -23,6 +23,9 @@ from typing import Any
 import numpy as np
 import torch
 from dotenv import load_dotenv
+
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -402,7 +405,8 @@ engine: SentinelEngine | None = None
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global engine
-    engine = SentinelEngine()
+    if engine is None:
+        engine = SentinelEngine()
     yield
     if engine:
         await engine.stop_worker()
@@ -412,6 +416,8 @@ app = FastAPI(title="SENTINEL API", version="1.0.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
+        "http://192.168.0.100:3000",
+        "http://192.168.0.106:3000",
         "http://localhost:3000",
         "http://127.0.0.1:3000",
         "http://localhost:5173",
@@ -419,15 +425,18 @@ app.add_middleware(
         "http://localhost:4173",
         "http://127.0.0.1:4173",
     ],
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)(:\d+)?$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    allow_private_network=True,
 )
 
 
 def get_engine() -> SentinelEngine:
+    global engine
     if engine is None:
-        raise HTTPException(status_code=503, detail="SENTINEL engine is starting.")
+        engine = SentinelEngine()
     return engine
 
 def build_rul_envelope(request: RULObservationRequest) -> SensorEnvelope:
@@ -544,6 +553,8 @@ def list_reviews():
 
 @app.post("/api/reviews/{case_id:path}/resolve")
 def resolve_review(case_id: str, request: HITLRequest):
+    import urllib.parse
+    case_id = urllib.parse.unquote(case_id)
     e = get_engine()
     if e.pipeline is None:
         raise HTTPException(status_code=503, detail=e.pipeline_error or "Decision pipeline unavailable.")
@@ -634,6 +645,140 @@ def rul_history(
         return to_jsonable(result)
     except (ValueError, FileNotFoundError, RuntimeError) as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.get("/api/rul/replay/fd004")
+def rul_replay_fd004(engine_id: int | None = None):
+    """Return FD004 replay observations from the local CSV catalog."""
+    replay_csv = ROOT / "data" / "C-MAPSS" / "replay" / "FD004_replay.csv"
+    if not replay_csv.is_file():
+        raise HTTPException(status_code=503, detail="FD004 replay CSV not found.")
+
+    # Read manifest for feature info
+    manifest_path = ROOT / "data" / "C-MAPSS" / "processed" / "fd004_seed42_w50" / "FD004_preprocessing_manifest.json"
+    feature_names = ["setting_1", "setting_2", "setting_3"] + [f"sensor_{i}" for i in range(1, 22)]
+    window_size = 50
+    rul_cap = 125
+    if manifest_path.is_file():
+        try:
+            with open(manifest_path, encoding="utf-8") as _f:
+                _manifest = json.load(_f)
+            feature_names = _manifest.get("feature_columns", feature_names)
+            window_size = _manifest.get("window_size", window_size)
+            rul_cap = _manifest.get("rul_cap", rul_cap)
+        except Exception:
+            pass
+
+    observations = []
+    engine_ids_seen: list[int] = []
+    try:
+        with open(replay_csv, newline="", encoding="utf-8") as _f:
+            reader = csv.DictReader(_f)
+            for row in reader:
+                eid = int(row["engine_id"])
+                if eid not in engine_ids_seen:
+                    engine_ids_seen.append(eid)
+                if engine_id is not None and eid != engine_id:
+                    continue
+                sensor_values: dict[str, float] = {}
+                for col in feature_names:
+                    if col in row:
+                        try:
+                            sensor_values[col] = float(row[col])
+                        except (ValueError, TypeError):
+                            sensor_values[col] = 0.0
+                observations.append({
+                    "asset_id": f"FD004-engine-{eid}",
+                    "timestamp": row.get("timestamp", ""),
+                    "source_dataset": "C-MAPSS",
+                    "sensor_values": sensor_values,
+                    "sequence_id": str(eid),
+                    "operating_conditions": None,
+                })
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to read replay CSV: {exc}")
+
+    return {
+        "dataset": "C-MAPSS",
+        "filename": "FD004_replay.csv",
+        "feature_names": feature_names,
+        "window_size": window_size,
+        "rul_cap": rul_cap,
+        "engine_ids": engine_ids_seen,
+        "engine_id": engine_id,
+        "observations": observations,
+    }
+
+
+@app.post("/api/rul/simulation/reset")
+def rul_simulation_reset(engine_id: int = Query(..., ge=1)):
+    """Reset the rolling window for the given engine."""
+    try:
+        get_engine().rul.reset_engine(engine_id)
+        return {"ok": True, "engine_id": engine_id, "message": f"Engine {engine_id} rolling window reset."}
+    except (ValueError, RuntimeError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/rul/simulation/step")
+def rul_simulation_step(request: RULSimulationStepRequest):
+    """Ingest one observation for the given engine and return the current RUL prediction."""
+    e = get_engine()
+    # Override asset_id with engine_id so the adapter can cast it to int internally.
+    obs = request.observation
+    obs_with_engine = RULObservationRequest(
+        asset_id=str(request.engine_id),
+        timestamp=obs.timestamp,
+        source_dataset=obs.source_dataset,
+        sensor_values=obs.sensor_values,
+        sequence_id=obs.sequence_id if obs.sequence_id is not None else str(request.engine_id),
+        operating_conditions=obs.operating_conditions,
+        horizon=obs.horizon,
+        mc_samples=obs.mc_samples,
+    )
+    try:
+        envelope = build_rul_envelope(obs_with_engine)
+        result = e.rul.observe(
+            envelope,
+            horizon=request.horizon,
+            mc_samples=request.mc_samples,
+        )
+        return to_jsonable(result)
+    except (KeyError, TypeError, ValueError, FileNotFoundError, RuntimeError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/rul/replay")
+def rul_replay(request: RULReplayRequest):
+    """Run bulk replay of observations for the given engine."""
+    e = get_engine()
+    try:
+        # Build SensorEnvelope list; asset_id must be the engine_id string for int() cast in adapter.
+        envelopes = [
+            build_rul_envelope(
+                RULObservationRequest(
+                    asset_id=str(request.engine_id),
+                    timestamp=obs.timestamp,
+                    source_dataset=obs.source_dataset,
+                    sensor_values=obs.sensor_values,
+                    sequence_id=obs.sequence_id if obs.sequence_id is not None else str(request.engine_id),
+                    operating_conditions=obs.operating_conditions,
+                    horizon=obs.horizon,
+                    mc_samples=obs.mc_samples,
+                )
+            )
+            for obs in request.observations
+        ]
+        result = e.rul.replay(
+            request.engine_id,
+            envelopes,
+            horizon=request.horizon,
+            mc_samples=request.mc_samples,
+        )
+        return to_jsonable(result)
+    except (KeyError, TypeError, ValueError, FileNotFoundError, RuntimeError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
 
 @app.get("/api/evaluation")
 def evaluation_data():

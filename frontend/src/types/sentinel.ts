@@ -82,6 +82,9 @@ export interface IsolationForestInferenceData {
   prediction: DetectorDecision;
   prediction_label: 'NORMAL' | 'ANOMALY';
   decision_score: number;
+  decision_function?: number;
+  score_samples?: number;
+  raw_prediction?: number;
   threshold: number;
   interpretation?: string;
 }
@@ -96,6 +99,7 @@ export interface WindowInference {
   windowIndex: number;
   timestamp: string;
   experiment: string;
+  caseId?: string | null;
   cnn: CNNInferenceData;
   isolationForest: IsolationForestInferenceData;
   agreement: AgreementData;
@@ -135,6 +139,9 @@ export interface BackendReviewCase {
   sensor_snapshot?: Partial<Record<SensorId, number>>;
 
   tiebreaker?: TiebreakerResult | null;
+  tiebreaker_status?: 'NOT_REQUESTED' | 'PROCESSING' | 'READY' | 'FAILED' | string;
+  tiebreaker_error?: string | null;
+  historical_cases?: HistoricalFaultCase[];
 
   status: 'PENDING' | 'AWAITING_REVIEW' | 'RESOLVED' | 'APPROVED' | 'OVERRIDDEN' | 'ESCALATED';
 
@@ -177,8 +184,56 @@ export interface BackendStatus {
     isolation_forest: number;
   };
   models?: {
-    cnn?: { loaded: boolean; threshold?: number };
-    isolation_forest?: { loaded: boolean; threshold?: number };
+    cnn?: { loaded: boolean; threshold?: number; status?: string };
+    isolation_forest?: {
+      loaded: boolean;
+      threshold?: number;
+      status?: string;
+      feature_count?: number;
+      score_method?: string;
+    };
+  };
+}
+
+export interface RulStatusResponse {
+  status: 'ready' | 'not_configured' | 'unavailable' | string;
+  available: boolean;
+  reason?: string;
+  prediction_status?: 'available' | 'compatible_window_unavailable' | 'inference_unavailable' | string;
+  history?: {
+    count?: number;
+    latest_timestamp?: string | null;
+  };
+  metadata?: {
+    feature_names?: string[];
+    window_size?: number;
+    model_type?: string;
+    model_version?: string;
+    rul_cap?: number;
+    dataset?: string;
+    [key: string]: unknown;
+  };
+  artifacts?: {
+    paths?: Record<string, string | null>;
+    missing?: Record<string, string>;
+  };
+}
+
+export interface RulHistoryEvent {
+  event_id?: number;
+  engine_id: number;
+  timestamp: string;
+  kind: 'prediction' | 'forecast' | string;
+  payload: {
+    predicted_rul?: number;
+    predictions?: number[];
+    offsets?: number[];
+    uncertainty?: {
+      lower?: number[];
+      upper?: number[];
+      confidence?: number;
+    };
+    [key: string]: unknown;
   };
 }
 

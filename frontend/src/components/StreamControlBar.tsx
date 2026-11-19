@@ -9,7 +9,6 @@ import {
   Pause,
   Square,
   RotateCcw,
-  Sliders,
   Database,
   Info,
   Clock,
@@ -196,6 +195,13 @@ export const StreamControlBar: React.FC<StreamControlBarProps> = ({
 
         {/* Right: Window Progress & Actual Stream Status */}
         <div className="flex flex-wrap items-center justify-between lg:justify-end gap-3 text-xs">
+          {currentTimestamp && (
+            <div className="flex items-center gap-1.5 font-mono text-slate-400">
+              <Clock className="w-3 h-3 text-slate-500" />
+              <span>{currentTimestamp}</span>
+            </div>
+          )}
+
           {/* Stream Status Readout */}
           <div className="flex items-center gap-1.5 font-mono">
             <span className="text-slate-400">Status:</span>

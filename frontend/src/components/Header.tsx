@@ -4,9 +4,14 @@
  */
 
 import React, { useState } from 'react';
-import { HelpCircle, RefreshCw, Radio, Settings, Check, AlertCircle } from 'lucide-react';
+import { HelpCircle, RefreshCw, Radio, Settings, Check } from 'lucide-react';
 
-export type DashboardSection = 'overview' | 'review' | 'evaluation';
+export type DashboardSection =
+  | 'overview'
+  | 'anomaly'
+  | 'rul'
+  | 'review'
+  | 'evaluation';
 
 interface HeaderProps {
   activeSection: DashboardSection;
@@ -78,6 +83,28 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
           >
             Overview
+          </button>
+
+          <button
+            onClick={() => onSelectSection('anomaly')}
+            className={`px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+              activeSection === 'anomaly'
+                ? 'bg-slate-800 text-white font-semibold shadow-xs'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
+            }`}
+          >
+            Anomaly Detection
+          </button>
+
+          <button
+            onClick={() => onSelectSection('rul')}
+            className={`px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+              activeSection === 'rul'
+                ? 'bg-slate-800 text-white font-semibold shadow-xs'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
+            }`}
+          >
+            RUL
           </button>
 
           <button

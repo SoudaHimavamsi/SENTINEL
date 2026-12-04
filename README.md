@@ -5,6 +5,10 @@ SENTINEL is a machine learning-based predictive maintenance system that detects 
 
 It combines time-series anomaly detection, historical fault analysis, optional LLM-based decision support, human review, and LSTM-based RUL prediction in a unified dashboard.
 
+## Live Demo
+
+- **Frontend Dashboard:** [SENTINEL](https://sentinel-frontend-foxi.onrender.com/)
+
 ## Key Features
 
 - **Anomaly Detection:** Temporal CNN and Isolation Forest models for industrial sensor data.
@@ -17,26 +21,42 @@ It combines time-series anomaly detection, historical fault analysis, optional L
 ## System Architecture
 
 ```mermaid
-flowchart TD
+flowchart TB
     A["SKAB Dataset"] --> B["Preprocessing"]
     B --> C["Temporal CNN"]
     B --> D["Isolation Forest"]
     C --> E["Agreement Engine"]
     D --> E
-    E --> F["Fault Memory"]
-    F --> G["Optional Groq Tie-Breaker"]
-    G --> H["Human Review"]
+    E --> F{"Predictions Agree?"}
 
-    I["NASA C-MAPSS FD004"] --> J["Preprocessing"]
-    J --> K["LSTM Model"]
-    K --> L["RUL Prediction"]
+    F -->|Yes| G["Record Detector Results"]
+    F -->|No| H["Retrieve Historical Fault Cases"]
+    H --> I["Groq Tie-Breaker"]
+    I --> J["Human Review"]
+    J --> K["Resolve Fault Case"]
+    K --> H
 
-    H --> M["FastAPI Backend"]
-    L --> M
-    M --> N["React Dashboard"]
+    L["NASA C-MAPSS FD004"] --> M["Preprocessing"]
+    M --> N["LSTM Model"]
+    N --> O["RUL Prediction"]
+
+    G --> P["FastAPI Backend"]
+    K --> P
+    O --> P
+    P --> Q["React Dashboard"]
+
+    classDef anomaly fill:#ffffff,stroke:#168bd2,color:#111827,stroke-width:1.5px
+    classDef rul fill:#ffffff,stroke:#16a36a,color:#111827,stroke-width:1.5px
+    classDef decision fill:#ffffff,stroke:#9254d6,color:#111827,stroke-width:2px
+    classDef platform fill:#ffffff,stroke:#9254d6,color:#111827,stroke-width:2px
+
+    class A,B,C,D,E,G,H,I,J,K anomaly
+    class L,M,N,O rul
+    class F decision
+    class P,Q platform
 ```
 
-The anomaly detection and RUL workflows use separate datasets, models, and preprocessing pipelines.
+The anomaly detection and RUL workflows use separate datasets, models, and preprocessing pipelines. The Groq and human-review path is available when the decision pipeline is configured with a valid API key.
 
 ## Technology Stack
 
